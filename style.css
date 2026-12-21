@@ -361,3 +361,8 @@ input,textarea{-webkit-user-select:text;user-select:text}
 #peek[hidden]{display:none}
 #peek img{display:block;width:100%;height:100%;object-fit:fill}
 @media(hover:none){#peek{display:none}}
+
+/* スマホ：押して出るカードを、文字が読める大きさ（画面幅いっぱい）で見せる */
+#sheet .in{padding-top:8px}
+#sheet img{max-height:64dvh;width:auto;max-width:100%}
+#sheet .cap{margin:6px 2px;font-size:13px}
