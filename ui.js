@@ -528,15 +528,15 @@ function render(){
 // ---- デッキ作成 ----
 function build(init){
   var d=JSON.parse(JSON.stringify(init||{name:'新しいデッキ',partner:'',case:'',cards:{}})),F={y:'K',c:'',l:'',tr:'',pk:'',q:'',auto:false},ban=store('ban')!==false,limit=60;
-  var fl=el('div',{id:'filters'}),list=el('div',{id:'list'}),dk=el('div',{id:'deck'});
-  $('build').replaceChildren(fl,list,dk);show('build');
+  var fl=el('div',{id:'filters'}),list=el('div',{id:'list'}),dk=el('div',{id:'deck'}),db=el('div',{id:'dbar'});
+  $('build').replaceChildren(fl,list,dk,db);show('build');
   function opt(k,first,vals){var s=el('select',{'aria-label':first,onchange:function(){F[k]=s.value;limit=60;draw();}},el('option',{value:''},first),vals.map(function(v){return Array.isArray(v)?el('option',{value:v[0]},v[1]):el('option',{value:v},v);}));s.value=F[k];return s;}
   var trs={},pks={};CARDS.forEach(function(c){c.tr.forEach(function(t){trs[t]=(trs[t]||0)+1;});c.pk.forEach(function(p){pks[p]=1;});});
   function filters(){
     var q=el('input',{type:'search',placeholder:'カード名・番号',value:F.q,oninput:function(){F.q=q.value.trim();limit=60;draw();}}),au=el('input',{type:'checkbox',onchange:function(){F.auto=au.checked;draw();}});au.checked=F.auto;
-    fl.replaceChildren(btn('← 最初の画面',home,'plain'),
+    fl.replaceChildren(btn(SP()?'←':'← 最初の画面',home,'plain backb'),
       ['K','P','C','E'].map(function(y){return btn(TYPE[y],function(){F.y=y;limit=60;filters();draw();},F.y===y?'main':'');}).reduce(function(a,b){a.append(b);return a;},el('span',{class:'row'})),
-      opt('c','色（すべて）',COLORS.split('').concat([['case','選んだ事件の色']])),opt('l','レベル',[1,2,3,4,5,6,7,8,9]),opt('tr','特徴',Object.keys(trs).sort(function(a,b){return trs[b]-trs[a];})),opt('pk','収録',Object.keys(pks).sort().map(function(p){return [p,p.replace(/Case-\S+ \d+ /,'')];})),q);
+      el('div',{class:'frow'},opt('c','色（すべて）',COLORS.split('').concat([['case','選んだ事件の色']])),opt('l','レベル',[1,2,3,4,5,6,7,8,9]),opt('tr','特徴',Object.keys(trs).sort(function(a,b){return trs[b]-trs[a];})),opt('pk','収録',Object.keys(pks).sort().map(function(p){return [p,p.replace(/Case-\S+ \d+ /,'')];})),q));
   }
   function maxOf(c){return c.lim===99?40:ban&&c.lim!=null?c.lim:3;}
   function add(c,n){
@@ -549,12 +549,12 @@ function build(init){
     var kc=d.case?CARDS[byId[d.case]].c:'',inC=function(c,s){return c.c.split('').every(function(x){return s.indexOf(x)>=0;});};
     var r=CARDS.filter(function(c){return c.y===F.y&&(!F.c||(F.c==='case'?!kc||(F.y==='P'?c.c.split('').some(function(x){return kc.indexOf(x)>=0;}):inC(c,kc)):c.c.indexOf(F.c)>=0))&&(!F.l||c.l===+F.l)&&(!F.tr||c.tr.indexOf(F.tr)>=0)&&(!F.pk||c.pk.indexOf(F.pk)>=0)&&(!F.auto||!c.man)&&(!F.q||(c.t+c.n).toLowerCase().indexOf(F.q.toLowerCase())>=0);});
     if(F.y==='C'||F.y==='E')r.sort(function(a,b){return a.l-b.l;});
-    var top=list.scrollTop;
+    var top=list.scrollTop;list.className='y'+F.y;
     list.replaceChildren.apply(list,[el('p',{class:'sub',style:'width:100%;margin:0'},({K:'①まず事件を選びます。事件の色のカードが使えます。',P:'②パートナーを選びます。',C:'③カードを押すとデッキに入ります。',E:'③カードを押すとデッキに入ります。'})[F.y]+'　'+r.length+'種類')].concat(r.slice(0,limit).map(function(c){
       var on=d.cards[c.id]||(d.case===c.id||d.partner===c.id?1:0),f=face(c,{cls:on?'sel':'',onclick:function(){add(c,1);}});f.onmouseenter=null;
       if(on)f.append(el('span',{class:'cnt'},c.y==='C'||c.y==='E'?on+'枚':'選択中'));
       f.oncontextmenu=function(e){e.preventDefault();preview(c);};
-      return el('div',{class:'item'},f,c.t,el('div',{class:'sub'},btnLink('拡大',function(){preview(c);})));})).concat(r.length>limit?[btn('もっと見る（あと'+(r.length-limit)+'種類）',function(){limit+=60;draw();})]:[]));
+      return el('div',{class:'item'},f,el('div',{class:'nm'},c.t),el('div',{class:'ops'},btn('拡大',function(){SP()?bigTouch(c):preview(c);},'plain'),on&&(c.y==='C'||c.y==='E')?btn('−1',function(){add(c,-1);},'plain'):null));})).concat(r.length>limit?[btn('もっと見る（あと'+(r.length-limit)+'種類）',function(){limit+=60;draw();})]:[]));
     list.scrollTop=top;side();
   }
   function btnLink(t,f){return el('a',{href:'#',style:'color:#8fc1ff',onclick:function(e){e.preventDefault();f();}},t);}
@@ -563,6 +563,8 @@ function build(init){
     var ids=Object.keys(d.cards).sort(function(a,b){return CARDS[byId[a]].l-CARDS[byId[b]].l;}),pr=problems(d,ban),man=ids.filter(function(i){return CARDS[byId[i]].man;}).length,off=d.case?ids.filter(function(i){return CARDS[byId[i]].c.split('').some(function(x){return CARDS[byId[d.case]].c.indexOf(x)<0;});}).length:0;
     var nm=el('input',{value:d.name,'aria-label':'デッキの名前',style:'width:100%',oninput:function(){d.name=nm.value;}}),bn=el('input',{type:'checkbox',onchange:function(){ban=bn.checked;store('ban',ban);draw();}});bn.checked=ban;
     var mine=store('decks')||[],ld=el('select',{'aria-label':'デッキを読み込む',style:'width:100%',onchange:function(){var x=decks().find(function(y){return y.key===ld.value;});if(x)build({name:x.mi!=null?x.name:x.name+' 改',partner:x.partner,case:x.case,cards:x.cards,mi:x.mi});}},el('option',{value:''},'デッキを読み込む…'),decks().map(function(x){return el('option',{value:x.key},(x.mi!=null?'自作：':'')+x.name);}));
+    var save=function(){if(problems(d).length)return toast(problems(d)[0]);var s={name:d.name||'名前なし',partner:d.partner,case:d.case,cards:d.cards};if(d.mi!=null&&mine[d.mi])mine[d.mi]=s;else{mine.push(s);d.mi=mine.length-1;}store('decks',mine);toast('保存しました');side();};
+    db.replaceChildren(el('div',{class:'info'},el('b',{},total(d)+' / 40枚'),el('span',{class:pr.length?'warn':'sub'},pr.length?'あと：'+pr[0]:'このデッキは使えます')),btn('中身',function(){dk.classList.add('open');}),btn('保存',save,'main'));
     var one=function(t,id){return el('div',{class:'ln'},el('b',{},t),el('span',{},id?CARDS[byId[id]].t:'（未選択）'));};
     dk.replaceChildren.apply(dk,[ld,el('div',{style:'height:6px'}),nm,one('事件',d.case),one('相棒',d.partner),
       el('div',{class:'names'},ids.map(function(i){var c=CARDS[byId[i]];return el('div',{class:'ln'},el('i',{class:'lv',style:'background:'+CBG[c.c[0]]},c.l),el('span',{title:c.t},c.t+(c.y==='E'?'（イベント）':'')),btn('−',function(){add(c,-1);}),el('b',{},d.cards[i]),btn('＋',function(){add(c,1);}));})),
@@ -570,8 +572,8 @@ function build(init){
       off?el('div',{class:'warn'},'事件と色が合わないカードが'+off+'種類あります（カットインなどにしか使えません）'):null,
       el('div',{class:pr.length?'warn':'sub'},pr.length?'あと：'+pr.join('／'):'このデッキは使えます'),
       el('label',{class:'sub'},bn,' 大会の使用制限をあてはめる'),
-      el('div',{class:'row'},btn('保存',function(){if(problems(d).length)return toast(problems(d)[0]);var s={name:d.name||'名前なし',partner:d.partner,case:d.case,cards:d.cards};if(d.mi!=null&&mine[d.mi])mine[d.mi]=s;else{mine.push(s);d.mi=mine.length-1;}store('decks',mine);toast('保存しました');side();},'main'),
-        btn('残りをおまかせ',fill),btn('文字で出し入れ',io),d.mi!=null?btn('削除',function(ev){var b=ev.currentTarget;if(b.dataset.ok){mine.splice(d.mi,1);store('decks',mine);build();}else{b.dataset.ok='1';b.textContent='もう一度押すと削除';b.className='main';setTimeout(function(){delete b.dataset.ok;b.textContent='削除';b.className='plain';},4000);}},'plain'):null)].filter(Boolean));
+      el('div',{class:'row'},btn('保存',save,'main'),
+        btn('残りをおまかせ',fill),btn('文字で出し入れ',io),d.mi!=null?btn('削除',function(ev){var b=ev.currentTarget;if(b.dataset.ok){mine.splice(d.mi,1);store('decks',mine);build();}else{b.dataset.ok='1';b.textContent='もう一度押すと削除';b.className='main';setTimeout(function(){delete b.dataset.ok;b.textContent='削除';b.className='plain';},4000);}},'plain'):null,btn('カード選びにもどる',function(){dk.classList.remove('open');},'go sponly'))].filter(Boolean));
   }
   function fill(){
     if(!d.case)return toast('先に事件を選んでください');
