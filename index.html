@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>一人練習場</title>
+<meta name="robots" content="noindex,nofollow,noarchive">
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="練習場">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#0e1a30">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="lock" hidden style="max-width:520px;margin:18vh auto;padding:20px;text-align:center"><h1 style="font-size:20px">一人練習場</h1><p id="lockmsg" class="sub"></p><input id="lockkey" autocomplete="off" autocapitalize="off" spellcheck="false" style="width:100%;margin:10px 0" aria-label="合言葉"><button id="lockgo" class="main" type="button">開く</button></div>
+<main id="home" class="screen"></main>
+<main id="game" class="screen" hidden></main>
+<main id="build" class="screen" hidden></main>
+<div id="menu" role="menu" hidden></div>
+<div id="modal" hidden></div>
+<div id="toast" role="status"></div>
+<script src="boot.js"></script>
+</body>
+</html>
