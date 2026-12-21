@@ -90,6 +90,35 @@ function zoomKids(d){
     el('div',{class:'sub'},d.tr.join('・')),el('div',{class:'sub'},abText(d)),
     el('a',{href:'https://www.takaratomy.co.jp/products/conan-cardgame/cardlist?freeword='+d.n,target:'_blank',rel:'noopener noreferrer',style:'color:#8fc1ff'},'公式のカード検索で見る'))];
 }
+// パソコン：カードにマウスをのせると、文字が読める大きさでそばに表示する
+(function(){
+  if(!window.matchMedia||!matchMedia('(hover:hover)').matches)return;
+  var t=null,cur=null,supp=null;
+  function box(){var b=$('peek');if(!b){b=el('div',{id:'peek',hidden:true});document.body.append(b);}return b;}
+  function hide(){clearTimeout(t);t=null;cur=null;var b=$('peek');if(b)b.hidden=true;}
+  function show(c){
+    if(!c.isConnected)return;
+    var d=c._d,r=c.getBoundingClientRect(),W=innerWidth,H=innerHeight,wide=d.y==='K',h,w;
+    if(wide){w=Math.min(W*.5,860);h=w*.7;if(h>H*.8){h=H*.8;w=h/.7;}}else{h=Math.min(H*.9,920);w=h*.716;}
+    if(r.height>=h*.6)return;
+    var x=W-w-8;if(r.right+14>x){x=r.left-14-w;if(x<8)x=r.left+r.width/2<W/2?W-w-8:8;}
+    var y=Math.max(8,Math.min(r.top+r.height/2-h/2,H-h-8));
+    var b=box();b.style.cssText='left:'+Math.round(x)+'px;top:'+Math.round(y)+'px;width:'+Math.round(w)+'px;height:'+Math.round(h)+'px';
+    b.replaceChildren(setImg(el('img',{alt:''}),d));b.hidden=false;
+  }
+  document.addEventListener('mouseover',function(e){
+    var c=e.target.closest&&e.target.closest('.card');
+    if(!c||!c._d||c.closest('#peek')){supp=null;hide();return;}
+    if(supp===c._d.id||cur===c)return;
+    supp=null;clearTimeout(t);cur=c;var b=$('peek');
+    t=setTimeout(function(){t=null;show(c);},b&&!b.hidden?40:170);
+  });
+  document.addEventListener('mousedown',function(e){var c=e.target.closest&&e.target.closest('.card');supp=c&&c._d?c._d.id:null;hide();},true);
+  document.addEventListener('keydown',hide,true);
+  document.addEventListener('wheel',hide,{passive:true,capture:true});
+  document.addEventListener('mouseleave',hide);
+  window.addEventListener('blur',hide);
+})();
 // スマホ：カードを長押しすると画面いっぱいに大きく表示する
 function bigTouch(d){
   var b=$('big');if(!b){b=el('div',{id:'big'});document.body.append(b);b.onclick=function(ev){if(ev.target.tagName!=='A')b.hidden=true;};}
@@ -101,7 +130,7 @@ function bigTouch(d){
   document.addEventListener('touchstart',function(e){
     stop();fired=false;var c=e.target.closest&&e.target.closest('.card');if(!c||!c._d||e.touches.length!==1)return;
     sx=e.touches[0].clientX;sy=e.touches[0].clientY;var d=c._d;
-    t=setTimeout(function(){t=null;fired=true;bigTouch(d);},430);
+    t=setTimeout(function(){t=null;fired=true;bigTouch(d);},320);
   },{passive:true});
   document.addEventListener('touchmove',function(e){if(t&&(Math.abs(e.touches[0].clientX-sx)>10||Math.abs(e.touches[0].clientY-sy)>10))stop();},{passive:true});
   document.addEventListener('touchend',function(e){stop();if(fired){fired=false;if(e.cancelable)e.preventDefault();}},{passive:false});
@@ -223,7 +252,7 @@ function engine(){
 }
 function frame(){
   $('game').replaceChildren(el('div',{id:'table'},el('div',{class:'side',id:'s1'}),el('div',{class:'field',id:'f1'}),el('div',{id:'bar'}),el('div',{class:'field',id:'f0'}),el('div',{},el('div',{class:'side',id:'s0'}),el('div',{id:'hand'}))),
-    el('aside',{id:'side'},el('div',{id:'zoom'},el('p',{class:'sub'},'カードに触れる（スマホは長押しする）と、大きく表示します。')),el('div',{id:'log','aria-live':'off'}),
+    el('aside',{id:'side'},el('div',{id:'zoom'},el('p',{class:'sub'},'カードにマウスをのせる（スマホは長押しする）と、大きく表示します。')),el('div',{id:'log','aria-live':'off'}),
       el('div',{class:'row'},btn('ルール',rules),btn('相手の手札',function(){openHand=!openHand;render();}),btn('終了',function(){home();}),btn('対戦にもどる',function(){$('side').classList.remove('open');},'main sponly'))));
 }
 function start(o){
