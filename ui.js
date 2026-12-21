@@ -444,7 +444,7 @@ function sideRow(p){
     z('パートナー',P.partner.inFile?'アシスト中':'',el('div',{class:'slot',style:'--ch:inherit'},face(pc,{cls:(P.partner.inFile?'dim ':'')+'s'+(P.partner.inFile?0:P.partner.st),onclick:function(ev){clickPartner(p,ev);}})))];
   P.mr.forEach(function(c){row.push(z(E.D(c).y==='C'?'MR':'エリア','',face(E.D(c),{cls:cls(c),onclick:function(ev){clickCard(c,ev);}})));});
   var fn=E.fileCount(p),seg=[];for(i=0;i<7;i++)seg.push(el('i',{class:i<fn?'f':''}));
-  row.push(z('FILE',fn+'枚',el('div',{class:'filebox'+(fn>=7?' full':'')+(G.turn===p&&(P.used||P.hinted)?' spent':''),title:'レベル'+fn+'までのカードを使えます（手札の使用は1ターンに1回）'},el('b',{},fn),el('small',{},G.turn!==p?'Lv'+fn+'まで':P.hinted?'使用おわり':P.used?'使用済み':'Lv'+fn+'まで'),el('div',{class:'seg'},seg)),function(){zone(p,'file');}),z('デッキ',P.deck.length,back(),function(ev){if(MANUAL&&manualOk())sideMenu(p,ev);}),
+  row.push(z('FILE',fn+'枚',el('div',{class:'filebox'+(fn>=7?' full':'')+(G.turn===p&&(P.used||P.hinted)?' spent':''),title:'レベル'+fn+'までのカードを使えます（手札の使用は1ターンに1回）'},el('b',{},fn),el('small',{},G.turn!==p?'Lv'+fn+'まで':P.hinted?'おわり':P.used?'使用済み':'Lv'+fn+'まで'),el('div',{class:'seg'},seg)),function(){zone(p,'file');}),z('デッキ',P.deck.length,back(),function(ev){if(MANUAL&&manualOk())sideMenu(p,ev);}),
     z('リムーブ',P.rem.length,top?face(E.D(top),{}):el('div',{class:'card',style:'opacity:.35'}),function(){zone(p,'rem');}));
   if(MANUAL&&manualOk())row.push(btn('手で操作',function(ev){sideMenu(p,ev);},'plain'));
   if(p!==bottomHand())row.push(el('div',{class:'ohand',title:'手札'+P.hand.length+'枚'},P.hand.map(function(c){return openHand?face(E.D(c),{onclick:function(ev){clickCard(c,ev);}}):back();}),el('span',{class:'sub',style:'align-self:center;margin-left:6px'},'手札'+P.hand.length)));
