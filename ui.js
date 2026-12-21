@@ -109,6 +109,16 @@ function bigTouch(d){
   document.addEventListener('contextmenu',function(e){if(e.target.closest&&e.target.closest('.card,#big'))e.preventDefault();});
 })();
 function closeMenu(){$('menu').hidden=true;}
+function SP(){return window.matchMedia('(max-width:600px)').matches;}
+function closeSheet(){var b=$('sheet');if(b)b.hidden=true;}
+function sheet(d,btns,note){
+  var b=$('sheet');if(!b){b=el('div',{id:'sheet'});document.body.append(b);b.onclick=function(ev){if(ev.target===b)closeSheet();};}
+  var im=setImg(el('img',{alt:d.t}),d);im.onclick=function(){bigTouch(d);};
+  b.replaceChildren(el('div',{class:'in',role:'dialog','aria-modal':'true'},im,
+    el('div',{class:'cap'},el('b',{},d.t),'　'+TYPE[d.y]+(d.l!=null?'　レベル'+d.l:'')+(d.ap!=null?'　AP'+d.ap+' / LP'+d.lp:''),d.tr&&d.tr.length?el('div',{class:'sub'},d.tr.join('・')):null,note?el('div',{class:'warn'},note):null),
+    el('div',{class:'acts'},(btns||[]).filter(Boolean),btn('閉じる',closeSheet))));
+  b.hidden=false;b.firstChild.scrollTop=0;
+}
 function closeModal(){listing=null;$('modal').hidden=true;$('modal').replaceChildren();}
 function modal(kids,onClose){
   var w=el('div',{class:'win',role:'dialog','aria-modal':'true'},kids),m=$('modal');
@@ -158,7 +168,7 @@ function home(){
       el('section',{class:'box'},el('h2',{},'自分のデッキ'),el('label',{},sa),pa),
       el('section',{class:'box'},el('h2',{},'相手のデッキ'),el('label',{},sb),pb),
       el('section',{class:'box'},el('h2',{},'遊び方'),el('label',{},el('span',{},'相手'),pickSel('mode',[['cpu','CPU（ふつう）'],['easy','CPU（やさしい）'],['both','一人で両方を動かす']])),el('label',{},el('span',{},'先攻'),pickSel('first',[['r','ランダム'],['0','自分'],['1','相手']]))),
-      el('section',{class:'box'},el('h2',{},'はじめての方へ'),el('ul',{},el('li',{},'緑に光るカードが、今使えるカードです。押すと、できることが出ます。'),el('li',{},'間違えたら「1手戻す」でやり直せます。'),el('li',{},'スマホでは、カードを長押しすると大きく表示します。'),el('li',{},'カードの画像は img フォルダに保存してあるので、ネット接続なしで表示できます。'),el('li',{},'最初から入っているデッキは、収録カードから40枚に組んだものです。公式に枚数の内訳が出ていないため、枚数は推定です。')))),
+      el('section',{class:'box'},el('h2',{},'はじめての方へ'),el('ul',{},el('li',{},'緑に光るカードが、今使えるカードです。押すと、できることが出ます。'),el('li',{},'間違えたら「1手戻す」でやり直せます。'),el('li',{},'スマホでは、カードを押すと大きく表示され、その場で操作を選べます。'),el('li',{},'カードの画像は img フォルダに保存してあるので、ネット接続なしで表示できます。'),el('li',{},'最初から入っているデッキは、収録カードから40枚に組んだものです。公式に枚数の内訳が出ていないため、枚数は推定です。')))),
     el('div',{class:'row start'},btn('対戦をはじめる',function(){start(o);},'main'),
       saved?btn('前回の続きから',function(){resume(saved);}):null,btn('デッキを作る',function(){build();}),btn('ルールの早見表',rules),PK?pkBtn():SWOK?swBtn():null));
   show('home');
@@ -211,7 +221,7 @@ function engine(){
 function frame(){
   $('game').replaceChildren(el('div',{id:'table'},el('div',{class:'side',id:'s1'}),el('div',{class:'field',id:'f1'}),el('div',{id:'bar'}),el('div',{class:'field',id:'f0'}),el('div',{},el('div',{class:'side',id:'s0'}),el('div',{id:'hand'}))),
     el('aside',{id:'side'},el('div',{id:'zoom'},el('p',{class:'sub'},'カードに触れる（スマホは長押しする）と、大きく表示します。')),el('div',{id:'log','aria-live':'off'}),
-      el('div',{class:'row'},btn('ルール',rules),btn('相手の手札',function(){openHand=!openHand;render();}),btn('終了',function(){home();}))));
+      el('div',{class:'row'},btn('ルール',rules),btn('相手の手札',function(){openHand=!openHand;render();}),btn('終了',function(){home();}),btn('対戦にもどる',function(){$('side').classList.remove('open');},'main sponly'))));
 }
 function start(o){
   var l=decks(),f=function(k){return l.find(function(d){return d.key===k;})||l[0];};
@@ -241,7 +251,7 @@ async function ask(p,r,no){
   if(r.t==='pick'&&!r.cards.length&&!r.all)return [];
   if(r.t==='pick'&&!r.all&&r.min>=r.cards.length&&!r.cards.some(hidden))return r.cards.map(function(c){return c.u;}); // 選びようがないときは聞かずに進める
   return new Promise(function(res){
-    sel=[];pend={p:p,r:r,done:function(v){pend=null;sel=[];mark=null;picked=null;closeMenu();closeModal();res(v);}};
+    sel=[];pend={p:p,r:r,done:function(v){pend=null;sel=[];mark=null;picked=null;closeMenu();closeModal();closeSheet();res(v);}};
     render();prompt();
     if(listing){var l=listing;listing=null;if(manualOk())relist(l);}
   });
@@ -375,6 +385,13 @@ function clickCard(c,ev){
   if(mark&&mark.list.indexOf(c)>=0)return act({t:'act',u:mark.by.u,target:c.u});
   if(picked||mark){var same=picked===c;picked=null;mark=null;if(same){render();return;}}
   if(boardPick()){if(pend.r.cards.indexOf(c)>=0)toggle(c);return;}
+  if(SP()){ // スマホ：まず大きく見せて、できることを大きなボタンで出す
+    var ok=manualOk()&&pend.r.t==='main',sm=ok?moves(c):[],sw=ok&&!sm.length?whyNot(c):'';
+    sheet(E.D(c),sm.map(function(m){
+      if(m[1].target)return btn('アクション：相手のキャラを選ぶ',function(){closeSheet();mark={by:c,list:E.targets(G.turn,c)};render();},'go');
+      return btn(m[0],function(){closeSheet();act(m[1]);},'go');}),sw);
+    render();return;
+  }
   if(!manualOk()){render();return;}
   var ms=moves(c),d=E.D(c);
   if(!ms.length){var w=whyNot(c);render();if(w)toast(w);return;}
@@ -451,6 +468,7 @@ function sideRow(p){
   return row;
 }
 function clickKase(c,ev){
+  if(SP()){ev.stopPropagation();var km=pend&&pend.r.t==='main'?moves(c):[];return sheet(E.D(c),km.map(function(m){return btn(m[0],function(){closeSheet();act(m[1]);},'go');}));}
   if(!pend||pend.r.t!=='main')return;var ms=moves(c);if(!ms.length)return;ev.stopPropagation();
   placeMenu(ev.clientX,ev.clientY,ms.map(function(m){return btn(m[0],function(){closeMenu();act(m[1]);},'go');}));
 }
@@ -462,7 +480,9 @@ function partnerMoves(p){
   return r;
 }
 function clickPartner(p,ev){
-  var ms=partnerMoves(p).filter(function(m){return !m[3];});if(!ms.length)return;ev.stopPropagation();
+  var ms=partnerMoves(p).filter(function(m){return !m[3];});
+  if(SP()){ev.stopPropagation();return sheet(E.D(G.p[p].partner),ms.map(function(m){return btn(m[0],function(){closeSheet();act(m[1]);},m[2]||'go');}));}
+  if(!ms.length)return;ev.stopPropagation();
   placeMenu(ev.clientX,ev.clientY,ms.map(function(m){return btn(m[0],function(){closeMenu();act(m[1]);},'go');}));
 }
 function bar(){
@@ -482,12 +502,13 @@ function bar(){
     k=[msg((mode==='both'?E.nm(p):'あなた')+'の番です（手札の使用 '+(P.hinted?'不可':P.used?'済み':'あと1回')+'）',hint)]
       .concat(partnerMoves(p).map(function(m){return btn(m[0],function(){act(m[1]);},m[2],m[3]);}))
       .concat(E.declares(p).filter(function(d){var f=E.find(d.c.u);return f&&(f.z==='ev'||f.z==='file');}).map(function(d){return btn('【宣言】'+E.D(d.c).t,function(){act({t:'declare',u:d.c.u,i:d.i});},'go');}))
-      .concat([btn(P.file.length?'ネクストヒント（FILE '+fN+'→'+(fN-1)+'枚）':'ネクストヒント',function(){act({t:'hint'});},'',!P.file.length||!!P.fl.ban.hint),btn('1手戻す',back1,'plain',!E.history.length),btn('ターン終了',function(){act({t:'end'});},todo?'':'main')]);
+      .concat([btn(P.file.length&&!SP()?'ネクストヒント（FILE '+fN+'→'+(fN-1)+'枚）':'ネクストヒント',function(){act({t:'hint'});},'',!P.file.length||!!P.fl.ban.hint),btn('1手戻す',back1,'plain',!E.history.length),btn('ターン終了',function(){act({t:'end'});},todo?'':'main')]);
   }else if(r.t==='manual')k=[msg(whoIs()+'「'+E.D(r.c).t+'」の【'+E.abName(r.a)+'】を手で処理してください','カードや「手で操作」を押して、文章のとおりに動かします。条件を満たさないときや使わないときは、そのまま完了'),
       G.using?btn('使用中のカード',function(ev){ev.stopPropagation();placeMenu(ev.clientX,ev.clientY,manMenu(G.using,null));}):null,btn('完了',function(){pend.done();},'main')];
   else if(boardPick())k=[msg(whoIs()+r.title,r.min?null:'選ばなくてもかまいません'),btn(okLabel(r),function(){pend.done(sel.slice());},'main',sel.length<(r.min||0))];
   else k=[msg(whoIs()+(r.title||'選んでください'))];
-  b.replaceChildren.apply(b,k.filter(Boolean));
+  k=k.filter(Boolean);if(SP())k.splice(1,0,btn('≡',function(){$('side').classList.add('open');var l=$('log');l.scrollTop=l.scrollHeight;},'plain more'));
+  b.replaceChildren.apply(b,k);
 }
 function render(){
   if(!G||$('game').hidden&&!$('table'))return;
@@ -496,7 +517,9 @@ function render(){
     $('s'+p).replaceChildren.apply($('s'+p),sideRow(p));
     var f=G.p[p].field;$('f'+p).replaceChildren.apply($('f'+p),f.length?f.map(slot):[el('span',{class:'ghost'},E.nm(p)+'の現場')]);});
   var h=G.p[bottomHand()].hand;
-  $('hand').replaceChildren.apply($('hand'),h.length?h.map(function(c){var f=face(E.D(c),{cls:cls(c),onclick:function(ev){clickCard(c,ev);}}),hp=bottomHand(),HP=G.p[hp],mn=pend&&pend.r.t==='main'&&G.turn===hp,nd=E.handLv(hp,c)-E.fileCount(hp),why=!mn?'':(HP.used||HP.hinted)&&!moves(c).length?(HP.hinted?'使用おわり':'使用済み'):nd>0?'FILE あと'+nd:'';if(why){f.classList.add('short');f.append(el('span',{class:'need'+(nd>0&&!(HP.used||HP.hinted)?'':' done')},why));}return f;}):[el('span',{class:'ghost sub'},'手札はありません')]);
+  $('hand').replaceChildren.apply($('hand'),h.length?h.map(function(c){var f=face(E.D(c),{cls:cls(c),onclick:function(ev){clickCard(c,ev);}}),hp=bottomHand(),HP=G.p[hp],mn=pend&&pend.r.t==='main'&&G.turn===hp,nd=E.handLv(hp,c)-E.fileCount(hp),why=!mn?'':(HP.used||HP.hinted)&&!moves(c).length?(SP()?'済':HP.hinted?'使用おわり':'使用済み'):nd>0?(SP()?'あと'+nd:'FILE あと'+nd):'';if(why){f.classList.add('short');f.append(el('span',{class:'need'+(nd>0&&!(HP.used||HP.hinted)?'':' done')},why));}return f;}):[el('span',{class:'ghost sub'},'手札はありません')]);
+  var hd=$('hand');hd.style.removeProperty('--ov');
+  if(SP()&&h.length>1){var cw=hd.firstChild.getBoundingClientRect().width,W=hd.clientWidth-8;if(cw&&h.length*cw+(h.length-1)*3>W)hd.style.setProperty('--ov',Math.floor((W-h.length*cw)/(h.length-1))+'px');}
   bar();
   sc.replaceChildren.apply(sc,G.log.map(function(l){return el('div',{class:(l.p!=null?'p'+l.p:'')+(l.s[0]==='―'?' turn':'')},l.s);}));sc.scrollTop=sc.scrollHeight;
   if(pend&&pend.r.t==='manual')zoom(E.D(pend.r.c));else if(G.using)zoom(E.D(G.using));
