@@ -444,7 +444,7 @@ function sideRow(p){
     z('パートナー',P.partner.inFile?'アシスト中':'',el('div',{class:'slot',style:'--ch:inherit'},face(pc,{cls:(P.partner.inFile?'dim ':'')+'s'+(P.partner.inFile?0:P.partner.st),onclick:function(ev){clickPartner(p,ev);}})))];
   P.mr.forEach(function(c){row.push(z(E.D(c).y==='C'?'MR':'エリア','',face(E.D(c),{cls:cls(c),onclick:function(ev){clickCard(c,ev);}})));});
   var fn=E.fileCount(p),seg=[];for(i=0;i<7;i++)seg.push(el('i',{class:i<fn?'f':''}));
-  row.push(z('FILE',fn+'枚',el('div',{class:'filebox'+(fn>=7?' full':''),title:'レベル'+fn+'までのカードを使えます'},el('b',{},fn),el('small',{},'Lv'+fn+'まで'),el('div',{class:'seg'},seg)),function(){zone(p,'file');}),z('デッキ',P.deck.length,back(),function(ev){if(MANUAL&&manualOk())sideMenu(p,ev);}),
+  row.push(z('FILE',fn+'枚',el('div',{class:'filebox'+(fn>=7?' full':'')+(G.turn===p&&(P.used||P.hinted)?' spent':''),title:'レベル'+fn+'までのカードを使えます（手札の使用は1ターンに1回）'},el('b',{},fn),el('small',{},G.turn!==p?'Lv'+fn+'まで':P.hinted?'使用おわり':P.used?'使用済み':'Lv'+fn+'まで'),el('div',{class:'seg'},seg)),function(){zone(p,'file');}),z('デッキ',P.deck.length,back(),function(ev){if(MANUAL&&manualOk())sideMenu(p,ev);}),
     z('リムーブ',P.rem.length,top?face(E.D(top),{}):el('div',{class:'card',style:'opacity:.35'}),function(){zone(p,'rem');}));
   if(MANUAL&&manualOk())row.push(btn('手で操作',function(ev){sideMenu(p,ev);},'plain'));
   if(p!==bottomHand())row.push(el('div',{class:'ohand',title:'手札'+P.hand.length+'枚'},P.hand.map(function(c){return openHand?face(E.D(c),{onclick:function(ev){clickCard(c,ev);}}):back();}),el('span',{class:'sub',style:'align-self:center;margin-left:6px'},'手札'+P.hand.length)));
@@ -478,7 +478,7 @@ function bar(){
   else if(mark)k=[msg('アクションの対象を選んでください','光っている相手のキャラを押します'),btn('やめる',function(){mark=null;render();})];
   else if(r.t==='main'){
     var todo=P.hand.concat(P.field).some(function(c){return moves(c).length;})||partnerMoves(p).some(function(m){return !m[3];});
-    var left=E.caseLevel(p)-P.ev.length,fN=E.fileCount(p),fT='FILE '+fN+'枚＝レベル'+fN+'まで使えます。',hint=!todo?'できることはもうありません。「ターン終了」を押してください':E.canSolve(p)?'事件解決で勝てます！':!P.solved?fT+(P.file.length>=6?'アシストすると解決編になります':'アシストで解決編にできるまで あと'+(6-P.file.length)+'枚'):fT+left>0?'解決編です。証拠があと'+left+'つ必要です':'証拠は足りています。パートナーがアクティブのターンに事件解決できます';
+    var left=E.caseLevel(p)-P.ev.length,fN=E.fileCount(p),fT=P.hinted?'このターンは、もう手札を使えません。':P.used?'手札の使用は済みです（1ターンに1回）。もう1枚使うなら「ネクストヒント」。':'FILE '+fN+'枚＝レベル'+fN+'まで使えます。',hint=!todo?'できることはもうありません。「ターン終了」を押してください':E.canSolve(p)?'事件解決で勝てます！':!P.solved?fT+(P.file.length>=6?'アシストすると解決編になります':'アシストで解決編にできるまで あと'+(6-P.file.length)+'枚'):left>0?fT+'解決編です。証拠があと'+left+'つ必要です':'証拠は足りています。パートナーがアクティブのターンに事件解決できます';
     k=[msg((mode==='both'?E.nm(p):'あなた')+'の番です（手札の使用 '+(P.hinted?'不可':P.used?'済み':'あと1回')+'）',hint)]
       .concat(partnerMoves(p).map(function(m){return btn(m[0],function(){act(m[1]);},m[2],m[3]);}))
       .concat(E.declares(p).filter(function(d){var f=E.find(d.c.u);return f&&(f.z==='ev'||f.z==='file');}).map(function(d){return btn('【宣言】'+E.D(d.c).t,function(){act({t:'declare',u:d.c.u,i:d.i});},'go');}))
@@ -496,7 +496,7 @@ function render(){
     $('s'+p).replaceChildren.apply($('s'+p),sideRow(p));
     var f=G.p[p].field;$('f'+p).replaceChildren.apply($('f'+p),f.length?f.map(slot):[el('span',{class:'ghost'},E.nm(p)+'の現場')]);});
   var h=G.p[bottomHand()].hand;
-  $('hand').replaceChildren.apply($('hand'),h.length?h.map(function(c){var f=face(E.D(c),{cls:cls(c),onclick:function(ev){clickCard(c,ev);}}),nd=E.handLv(bottomHand(),c)-E.fileCount(bottomHand());if(nd>0){f.classList.add('short');f.append(el('span',{class:'need'},'FILE あと'+nd));}return f;}):[el('span',{class:'ghost sub'},'手札はありません')]);
+  $('hand').replaceChildren.apply($('hand'),h.length?h.map(function(c){var f=face(E.D(c),{cls:cls(c),onclick:function(ev){clickCard(c,ev);}}),hp=bottomHand(),HP=G.p[hp],mn=pend&&pend.r.t==='main'&&G.turn===hp,nd=E.handLv(hp,c)-E.fileCount(hp),why=!mn?'':(HP.used||HP.hinted)&&!moves(c).length?(HP.hinted?'使用おわり':'使用済み'):nd>0?'FILE あと'+nd:'';if(why){f.classList.add('short');f.append(el('span',{class:'need'+(nd>0&&!(HP.used||HP.hinted)?'':' done')},why));}return f;}):[el('span',{class:'ghost sub'},'手札はありません')]);
   bar();
   sc.replaceChildren.apply(sc,G.log.map(function(l){return el('div',{class:(l.p!=null?'p'+l.p:'')+(l.s[0]==='―'?' turn':'')},l.s);}));sc.scrollTop=sc.scrollHeight;
   if(pend&&pend.r.t==='manual')zoom(E.D(pend.r.c));else if(G.using)zoom(E.D(G.using));

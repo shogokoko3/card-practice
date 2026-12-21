@@ -163,3 +163,8 @@ button,.card,.zone{touch-action:manipulation}
 .filebox.full{background:#3a2c05}
 .card .need{position:absolute;left:0;right:0;top:34%;background:#b3261ee6;color:#fff;font-size:12px;font-weight:700;text-align:center;line-height:20px;z-index:3;pointer-events:none}
 #hand .card.short img{filter:brightness(.62)}
+.card .need.done{background:#3d4658e6}
+.filebox.spent{border-color:#5a6578;background:#141b29}
+.filebox.spent b{color:#8a94a8!important}
+.filebox.spent small{color:#ffb4a8;font-weight:700}
+.filebox.spent .seg i.f{background:#6f7a8f}
