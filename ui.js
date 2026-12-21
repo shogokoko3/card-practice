@@ -527,7 +527,7 @@ function render(){
 
 // ---- デッキ作成 ----
 function build(init){
-  var d=JSON.parse(JSON.stringify(init||{name:'新しいデッキ',partner:'',case:'',cards:{}})),F={y:'K',c:'',l:'',tr:'',pk:'',q:'',auto:false},ban=store('ban')!==false,limit=60,cols=store('cols')||3,SZ={2:'大',3:'中',4:'小'};
+  var d=JSON.parse(JSON.stringify(init||{name:'新しいデッキ',partner:'',case:'',cards:{}})),F={y:'K',c:'',l:'',tr:'',pk:'',q:'',auto:false},ban=store('ban')!==false,limit=60;
   var fl=el('div',{id:'filters'}),list=el('div',{id:'list'}),dk=el('div',{id:'deck'}),db=el('div',{id:'dbar'});
   $('build').replaceChildren(fl,list,dk,db);show('build');
   function opt(k,first,vals){var s=el('select',{'aria-label':first,onchange:function(){F[k]=s.value;limit=60;draw();}},el('option',{value:''},first),vals.map(function(v){return Array.isArray(v)?el('option',{value:v[0]},v[1]):el('option',{value:v},v);}));s.value=F[k];return s;}
@@ -536,7 +536,7 @@ function build(init){
     var q=el('input',{type:'search',placeholder:'カード名・番号',value:F.q,oninput:function(){F.q=q.value.trim();limit=60;draw();}}),au=el('input',{type:'checkbox',onchange:function(){F.auto=au.checked;draw();}});au.checked=F.auto;
     fl.replaceChildren(btn(SP()?'←':'← 最初の画面',home,'plain backb'),
       ['K','P','C','E'].map(function(y){return btn(TYPE[y],function(){F.y=y;limit=60;filters();draw();},F.y===y?'main':'');}).reduce(function(a,b){a.append(b);return a;},el('span',{class:'row'})),
-      el('div',{class:'frow'},btn('大きさ：'+SZ[cols],function(){cols=cols===2?3:cols===3?4:2;store('cols',cols);filters();draw();},'szb'),opt('c','色（すべて）',COLORS.split('').concat([['case','選んだ事件の色']])),opt('l','レベル',[1,2,3,4,5,6,7,8,9]),opt('tr','特徴',Object.keys(trs).sort(function(a,b){return trs[b]-trs[a];})),opt('pk','収録',Object.keys(pks).sort().map(function(p){return [p,p.replace(/Case-\S+ \d+ /,'')];})),q));
+      el('div',{class:'frow'},opt('c','色（すべて）',COLORS.split('').concat([['case','選んだ事件の色']])),opt('l','レベル',[1,2,3,4,5,6,7,8,9]),opt('tr','特徴',Object.keys(trs).sort(function(a,b){return trs[b]-trs[a];})),opt('pk','収録',Object.keys(pks).sort().map(function(p){return [p,p.replace(/Case-\S+ \d+ /,'')];})),q));
   }
   function maxOf(c){return c.lim===99?40:ban&&c.lim!=null?c.lim:3;}
   function add(c,n){
@@ -549,7 +549,7 @@ function build(init){
     var kc=d.case?CARDS[byId[d.case]].c:'',inC=function(c,s){return c.c.split('').every(function(x){return s.indexOf(x)>=0;});};
     var r=CARDS.filter(function(c){return c.y===F.y&&(!F.c||(F.c==='case'?!kc||(F.y==='P'?c.c.split('').some(function(x){return kc.indexOf(x)>=0;}):inC(c,kc)):c.c.indexOf(F.c)>=0))&&(!F.l||c.l===+F.l)&&(!F.tr||c.tr.indexOf(F.tr)>=0)&&(!F.pk||c.pk.indexOf(F.pk)>=0)&&(!F.auto||!c.man)&&(!F.q||(c.t+c.n).toLowerCase().indexOf(F.q.toLowerCase())>=0);});
     if(F.y==='C'||F.y==='E')r.sort(function(a,b){return a.l-b.l;});
-    var top=list.scrollTop,lastLv=null,byLv={};list.className='y'+F.y+' c'+cols;
+    var top=list.scrollTop,lastLv=null,byLv={};list.className='y'+F.y+(SP()?' c4':''); // スマホは4枚ずつ
     r.forEach(function(c){byLv[c.l]=(byLv[c.l]||0)+1;});
     list.onscroll=function(){if(r.length>limit&&list.scrollTop+list.clientHeight>list.scrollHeight-500){limit+=60;draw();}};
     list.replaceChildren.apply(list,[el('p',{class:'sub',style:'width:100%;margin:0'},({K:'①まず事件を選びます。事件の色のカードが使えます。',P:'②パートナーを選びます。',C:'③カードを押すとデッキに入ります。',E:'③カードを押すとデッキに入ります。'})[F.y]+(SP()?'長押しで拡大。':'')+'　'+r.length+'種類')].concat(r.slice(0,limit).reduce(function(out,c){
