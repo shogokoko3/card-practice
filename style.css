@@ -324,3 +324,13 @@ img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit
 .card img,#big img,#sheet img,.deckshow img{pointer-events:none}
 #big,#sheet,#modal,#home,#build{-webkit-user-select:none;user-select:none}
 input,textarea{-webkit-user-select:text;user-select:text}
+
+/* スマホのカード一覧は、いつでも4枚ずつ（横長の事件だけ2枚ずつ） */
+@media(max-width:600px){
+ #list,#list.c2,#list.c3,#list.c4{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 5px}
+ #list.yK,#list.yK.c2{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #list .item{width:auto}#list .item .nm{font-size:10.5px}
+ #list .item .st{gap:1px}#list .item .st b{min-width:24px;font-size:11px}#list .item .st button{height:28px;font-size:15px}
+ #list .cnt{font-size:12px;padding:0 6px}
+ .szb{display:none!important}
+}

@@ -6,16 +6,18 @@
   function keep(k){try{localStorage.setItem('conan_key',k);}catch(e){}}
   function load(src){return new Promise(function(ok,ng){var s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=ng;document.body.appendChild(s);});}
   function ask(text){box.hidden=false;msg.textContent=text;}
+  var V='';
   async function start(k){
     var raw;
+    try{var vr=await fetch('ver.txt',{cache:'no-store'});if(vr.ok){V='?v='+(await vr.text()).trim();var ln=document.querySelector('link[rel=stylesheet]');if(ln)ln.href='style.css'+V;}}catch(e){}
     try{raw=b64(k);if(raw.length!==32)throw 0;}catch(e){return ask('合言葉の形が正しくありません。もう一度入れてください。');}
     try{
       var key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
-      var buf=await (await fetch('cards.enc')).arrayBuffer();
+      var buf=await (await fetch('cards.enc'+V)).arrayBuffer();
       var plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12)},key,buf.slice(12));
       (0,eval)(new TextDecoder().decode(plain));
       keep(k);window.CONAN_KEY=key;box.hidden=true;
-      await load('engine.js');await load('cpu.js');await load('ui.js');
+      await load('engine.js'+V);await load('cpu.js'+V);await load('ui.js'+V);
     }catch(e){ask(window.CONAN_KEY?'読み込みに失敗しました。通信できる場所で開き直してください。':'合言葉が違うか、読み込みに失敗しました。');}
   }
   document.getElementById('lockgo').onclick=function(){var v=inp.value.trim().replace(/^.*#k=/,'');if(v)start(v);};
