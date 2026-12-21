@@ -279,3 +279,41 @@ button,.card,.zone{touch-action:manipulation}
  #deck .row button{flex:1 1 40%;min-height:46px}
  #modal textarea{width:100%;height:42dvh}
 }
+
+/* カードの一覧：レベルごとの見出し、大きさの切り替え、カードの上の小さなボタン */
+#list .grp{width:100%;grid-column:1/-1;margin:10px 0 0;padding:5px 10px;font-size:15px;background:var(--panel2);border-left:4px solid var(--gold);border-radius:6px;position:sticky;top:-4px;z-index:5;display:flex;align-items:baseline;gap:10px}
+#list .grp small{color:var(--sub);font-weight:400;font-size:12px}
+#list .pic{position:relative}
+#list .item .nm{margin-top:3px;font-size:12.5px}
+#list .item.on .nm{color:var(--gold);font-weight:700}
+#list .item .card.sel{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
+#list .ob{position:absolute;bottom:5px;min-height:0;height:30px;border-radius:15px;background:#0b1528e0;border:1px solid #ffffff66;color:#fff;font-size:12px;padding:0 10px;z-index:4;line-height:1}
+#list .ob.zb{right:5px}
+#list .ob.mb{left:5px;width:38px;padding:0;font-size:20px;font-weight:700;background:#b3261eee;border-color:#ffb4a8}
+#list .cnt{font-size:15px;padding:1px 9px;background:var(--gold);color:#1a1300;box-shadow:0 1px 4px #000a}
+#list.c2{--ch:236px}#list.c2 .item{width:170px}
+#list.c4{--ch:132px}#list.c4 .item{width:96px}#list.c4 .ob.zb{display:none}
+.szb{white-space:nowrap}
+@media(max-width:600px){
+ #list{gap:12px 8px;padding:6px 8px 14px}
+ #list.c2{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #list.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #list.c4{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 5px}
+ #list.yK{grid-template-columns:repeat(2,minmax(0,1fr))}#list.yK.c2{grid-template-columns:minmax(0,1fr)}
+ #list.c2 .item,#list.c4 .item{width:auto}
+ #list.c2 .item .nm{font-size:14px}#list.c4 .item .nm{font-size:10.5px}
+ #list.c4 .ob.mb{height:26px;width:30px;font-size:17px;left:3px;bottom:3px}
+ #list.c4 .cnt{font-size:12px;padding:0 6px}
+ #list.c2 .ob{height:36px;font-size:14px;border-radius:18px}#list.c2 .ob.mb{width:46px;font-size:24px}
+ #list .grp{top:-6px;font-size:14px}
+ .frow .szb{flex:none;min-height:44px}
+}
+
+#list .item .st{display:flex;align-items:center;justify-content:center;gap:4px;margin-top:3px}
+#list .item .st b{min-width:34px;text-align:center;color:var(--gold);font-size:14px}
+#list .item .st button{min-height:0;height:32px;flex:1;max-width:46px;padding:0;font-size:18px;font-weight:700;line-height:1;border-radius:8px}
+#list .zl{color:#8fc1ff;font-size:12px}
+@media(max-width:600px){.pconly{display:none!important}
+ #list.c2 .item .st button{height:40px;max-width:64px;font-size:22px}#list.c2 .item .st b{font-size:16px}
+ #list.c4 .item .st{gap:1px}#list.c4 .item .st b{min-width:24px;font-size:11px}#list.c4 .item .st button{height:28px;font-size:15px}
+}
