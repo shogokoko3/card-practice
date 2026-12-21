@@ -317,3 +317,10 @@ button,.card,.zone{touch-action:manipulation}
  #list.c2 .item .st button{height:40px;max-width:64px;font-size:22px}#list.c2 .item .st b{font-size:16px}
  #list.c4 .item .st{gap:1px}#list.c4 .item .st b{min-width:24px;font-size:11px}#list.c4 .item .st button{height:28px;font-size:15px}
 }
+
+/* 画像を長押ししても、iPhone の「共有・写真に保存・コピー」の窓を出さない */
+html,body{-webkit-touch-callout:none}
+img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
+.card img,#big img,#sheet img,.deckshow img{pointer-events:none}
+#big,#sheet,#modal,#home,#build{-webkit-user-select:none;user-select:none}
+input,textarea{-webkit-user-select:text;user-select:text}

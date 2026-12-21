@@ -113,7 +113,7 @@ function SP(){return window.matchMedia('(max-width:600px)').matches;}
 function closeSheet(){var b=$('sheet');if(b)b.hidden=true;}
 function sheet(d,btns,note){
   var b=$('sheet');if(!b){b=el('div',{id:'sheet'});document.body.append(b);b.onclick=function(ev){if(ev.target===b)closeSheet();};}
-  var im=setImg(el('img',{alt:d.t}),d);im.onclick=function(){bigTouch(d);};
+  var im=el('div',{class:'simg',onclick:function(){bigTouch(d);}},setImg(el('img',{alt:d.t,draggable:'false'}),d));
   b.replaceChildren(el('div',{class:'in',role:'dialog','aria-modal':'true'},im,
     el('div',{class:'cap'},el('b',{},d.t),'　'+TYPE[d.y]+(d.l!=null?'　レベル'+d.l:'')+(d.ap!=null?'　AP'+d.ap+' / LP'+d.lp:''),d.tr&&d.tr.length?el('div',{class:'sub'},d.tr.join('・')):null,note?el('div',{class:'warn'},note):null),
     el('div',{class:'acts'},(btns||[]).filter(Boolean),btn('閉じる',closeSheet))));
